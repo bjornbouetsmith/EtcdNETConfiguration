@@ -50,4 +50,5 @@
   <Project Path="Configuration/Configuration.csproj" />
   <Project Path="ConfigurationTest/ConfigurationTest.csproj" />
   <Project Path="CLI/CLI.csproj" />
+  <Project Path="CLI.Test/CLI.Test.csproj" />
 </Solution>
