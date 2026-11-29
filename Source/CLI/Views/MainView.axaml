@@ -4,7 +4,8 @@
              x:Class="ROOT.Etcd.Configuration.CLI.Views.MainView"
              x:DataType="vm:MainWindowViewModel">
     <Grid RowDefinitions="*,3" Margin="1">
-        <Grid ColumnDefinitions="2*,3*">
+        <Grid ColumnDefinitions="2*,3*"
+              IsEnabled="{Binding !IsExitConfirmationOpen}">
             <Border Grid.Column="0"
                     BorderBrush="Gray"
                     BorderThickness="1"
@@ -127,6 +128,41 @@
             <TextBlock Text="{Binding LogText}"
                        TextWrapping="Wrap"
                        VerticalAlignment="Center" />
+        </Border>
+
+        <Border Grid.RowSpan="2"
+                Background="{DynamicResource ThemeShadeBrush}"
+                IsVisible="{Binding IsExitConfirmationOpen}">
+            <Border Width="40"
+                    Height="7"
+                    Background="{DynamicResource ThemeBackgroundBrush}"
+                    BorderBrush="{DynamicResource ThemeBorderBrush}"
+                    BorderThickness="1"
+                    Padding="1"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                <Grid RowDefinitions="*,Auto"
+                      KeyboardNavigation.TabNavigation="Cycle">
+                    <TextBlock Text="Exit the application?"
+                               Foreground="{DynamicResource ThemeForegroundBrush}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center" />
+                    <StackPanel Grid.Row="1"
+                                Orientation="Horizontal"
+                                HorizontalAlignment="Center"
+                                Spacing="2"
+                                Margin="0,1,0,0">
+                        <Button x:Name="ConfirmExitButton"
+                                Content="OK"
+                                Command="{Binding ConfirmExitCommand}"
+                                IsDefault="True" />
+                        <Button x:Name="CancelExitButton"
+                                Content="Cancel"
+                                Command="{Binding CancelExitCommand}"
+                                IsCancel="True" />
+                    </StackPanel>
+                </Grid>
+            </Border>
         </Border>
     </Grid>
 </UserControl>

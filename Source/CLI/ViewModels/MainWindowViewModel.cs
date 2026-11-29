@@ -10,6 +10,7 @@ namespace ROOT.Etcd.Configuration.CLI.ViewModels;
 public sealed partial class MainWindowViewModel : ObservableObject
 {
     private readonly IEtcdStore _store;
+    private readonly IAppNavigator _navigator;
 
     [ObservableProperty]
     private string _logText = "Connected...";
@@ -20,9 +21,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private KeyValueRowViewModel? _selectedKeyValue;
 
-    public MainWindowViewModel(IEtcdStore store)
+    [ObservableProperty]
+    private bool _isExitConfirmationOpen;
+
+    public MainWindowViewModel(IEtcdStore store, IAppNavigator navigator)
     {
         _store = store;
+        _navigator = navigator;
 
         foreach (var root in store.Roots)
         {
@@ -40,6 +45,31 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public ObservableCollection<KeyValueRowViewModel> KeyValues { get; } = new();
 
     public string ConnectionString { get; set; } = string.Empty;
+
+    public bool IsEditingAnything =>
+        Roots.Any(root => root.IsEditing) || KeyValues.Any(keyValue => keyValue.IsEditing);
+
+    public void RequestExitConfirmation()
+    {
+        if (IsEditingAnything)
+        {
+            return;
+        }
+
+        IsExitConfirmationOpen = true;
+    }
+
+    [RelayCommand]
+    private void ConfirmExit()
+    {
+        _navigator.Shutdown();
+    }
+
+    [RelayCommand]
+    private void CancelExit()
+    {
+        IsExitConfirmationOpen = false;
+    }
 
     partial void OnSelectedRootChanged(RootRowViewModel? oldValue, RootRowViewModel? newValue)
     {

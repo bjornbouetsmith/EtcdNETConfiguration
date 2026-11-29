@@ -16,6 +16,7 @@ public partial class MainView : UserControl
     private static readonly TimeSpan DoubleClickWindow = TimeSpan.FromMilliseconds(500);
 
     private MainWindowViewModel? _viewModel;
+    private Control? _focusBeforeExitDialog;
     private RootRowViewModel? _lastClickedRoot;
     private DateTime _lastRootClickAt;
     private KeyValueRowViewModel? _lastClickedKeyValue;
@@ -24,6 +25,8 @@ public partial class MainView : UserControl
     public MainView()
     {
         InitializeComponent();
+
+        AddHandler(KeyDownEvent, OnMainKeyDown, RoutingStrategies.Tunnel, true);
 
         RootsList.AddHandler(KeyDownEvent, OnRootsKeyDown, RoutingStrategies.Bubble, true);
         KeyValuesList.AddHandler(KeyDownEvent, OnKeyValuesKeyDown, RoutingStrategies.Bubble, true);
@@ -58,6 +61,50 @@ public partial class MainView : UserControl
         Dispatcher.UIThread.Post(() => RootsList.Focus(), DispatcherPriority.Background);
     }
 
+    private void OnMainKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (_viewModel is null || e.Key != Key.Escape)
+        {
+            return;
+        }
+
+        if (_viewModel.IsExitConfirmationOpen)
+        {
+            _viewModel.CancelExitCommand.Execute(null);
+            e.Handled = true;
+            return;
+        }
+
+        if (_viewModel.IsEditingAnything)
+        {
+            // Let the row-level handler revert the active edit.
+            return;
+        }
+
+        _viewModel.RequestExitConfirmation();
+        e.Handled = true;
+    }
+
+    private void OnMainViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (_viewModel is null || e.PropertyName != nameof(MainWindowViewModel.IsExitConfirmationOpen))
+        {
+            return;
+        }
+
+        if (_viewModel.IsExitConfirmationOpen)
+        {
+            _focusBeforeExitDialog = KeyValuesList.IsKeyboardFocusWithin ? KeyValuesList : RootsList;
+            Dispatcher.UIThread.Post(() => CancelExitButton.Focus(), DispatcherPriority.Background);
+        }
+        else
+        {
+            var target = _focusBeforeExitDialog ?? RootsList;
+            _focusBeforeExitDialog = null;
+            Dispatcher.UIThread.Post(() => target.Focus(), DispatcherPriority.Background);
+        }
+    }
+
     private void Subscribe()
     {
         if (_viewModel is null)
@@ -67,6 +114,7 @@ public partial class MainView : UserControl
 
         _viewModel.Roots.CollectionChanged += OnRootsCollectionChanged;
         _viewModel.KeyValues.CollectionChanged += OnKeyValuesCollectionChanged;
+        _viewModel.PropertyChanged += OnMainViewModelPropertyChanged;
 
         foreach (var root in _viewModel.Roots)
         {
@@ -88,6 +136,7 @@ public partial class MainView : UserControl
 
         _viewModel.Roots.CollectionChanged -= OnRootsCollectionChanged;
         _viewModel.KeyValues.CollectionChanged -= OnKeyValuesCollectionChanged;
+        _viewModel.PropertyChanged -= OnMainViewModelPropertyChanged;
 
         foreach (var root in _viewModel.Roots)
         {
