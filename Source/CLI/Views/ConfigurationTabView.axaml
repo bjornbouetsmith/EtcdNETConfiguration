@@ -1,0 +1,30 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ROOT.Etcd.Configuration.CLI.ViewModels"
+             xmlns:views="using:ROOT.Etcd.Configuration.CLI.Views"
+             x:Class="ROOT.Etcd.Configuration.CLI.Views.ConfigurationTabView"
+             x:DataType="vm:ConfigurationTabViewModel">
+    <UserControl.Styles>
+        <Style Selector="TabItem">
+            <Setter Property="Foreground" Value="{DynamicResource ThemeNoDisturbBrush}" />
+            <Setter Property="Background" Value="{DynamicResource ThemeBackgroundBrush}" />
+        </Style>
+        <Style Selector="TabItem:selected">
+            <Setter Property="Foreground" Value="{DynamicResource ThemeChooserForegroundBrush}" />
+            <Setter Property="Background" Value="{DynamicResource ThemeChooserBackgroundBrush}" />
+        </Style>
+    </UserControl.Styles>
+    <TabControl HorizontalContentAlignment="Stretch"
+                VerticalContentAlignment="Stretch">
+        <TabItem Header="Key/Values">
+            <views:ConfigurationTreeView HorizontalAlignment="Stretch"
+                                         VerticalAlignment="Stretch"
+                                         DataContext="{Binding ConfigurationTree}" />
+        </TabItem>
+        <TabItem Header="Json">
+            <views:JsonRenderControl HorizontalAlignment="Stretch"
+                                     VerticalAlignment="Stretch"
+                                     DataContext="{Binding JsonRender}" />
+        </TabItem>
+    </TabControl>
+</UserControl>

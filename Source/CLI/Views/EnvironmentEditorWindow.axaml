@@ -1,0 +1,75 @@
+<windowManager:ManagedWindow xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:windowManager="clr-namespace:Iciclecreek.Avalonia.WindowManager;assembly=Iciclecreek.Avalonia.WindowManager"
+        xmlns:vm="using:ROOT.Etcd.Configuration.CLI.ViewModels"
+        x:Class="ROOT.Etcd.Configuration.CLI.Views.EnvironmentEditorWindow"
+        x:DataType="vm:EnvironmentEditorViewModel"
+        Width="80"
+        Height="20"
+        WindowStartupLocation="CenterScreen"
+        CanResize="False">
+    <Grid Margin="1" RowDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto">
+        <TextBlock Grid.Row="0" Text="Name" />
+        <TextBox Grid.Row="1"
+                 x:Name="NameTextBox"
+                 Text="{Binding Name, Mode=TwoWay}"
+                 IsReadOnly="{Binding IsNameReadOnly}" />
+        <TextBlock Grid.Row="2"
+                   Foreground="Red"
+                   Text="{Binding NameError}"
+                   IsVisible="{Binding HasNameError}"
+                   TextWrapping="Wrap" />
+
+        <TextBlock Grid.Row="3"
+                   Margin="0,1,0,0"
+                   Text="Servers" />
+
+        <Border Grid.Row="4"
+                BorderBrush="{DynamicResource ThemeBorderMidBrush}"
+                BorderThickness="1">
+            <Grid RowDefinitions="Auto,*">
+                <Border Grid.Row="0"
+                        Background="{DynamicResource ThemeBackgroundBrush}"
+                        BorderBrush="{DynamicResource ThemeBorderMidBrush}"
+                        BorderThickness="0,0,0,1">
+                    <TextBlock Margin="1,0" Text="Server" />
+                </Border>
+                <ListBox Grid.Row="1"
+                         x:Name="ServersList"
+                         MinHeight="4"
+                         Focusable="True"
+                         ItemsSource="{Binding Servers}"
+                         SelectedItem="{Binding SelectedServer, Mode=TwoWay}"
+                         SelectionMode="Single">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ServerRowViewModel">
+                            <Grid RowDefinitions="Auto,Auto">
+                                <TextBlock Grid.Row="0"
+                                           Text="{Binding DisplayValue}"
+                                           IsVisible="{Binding IsNotEditing}" />
+                                <TextBox Grid.Row="0"
+                                         Text="{Binding Value, Mode=TwoWay}"
+                                         IsVisible="{Binding IsEditing}" />
+                                <TextBlock Grid.Row="1"
+                                           Foreground="Red"
+                                           Text="{Binding ErrorMessage}"
+                                           IsVisible="{Binding HasError}"
+                                           TextWrapping="Wrap" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+        </Border>
+
+        <TextBlock Grid.Row="5"
+                   Margin="0,1,0,0"
+                   Foreground="Red"
+                   Text="{Binding StatusMessage}"
+                   TextWrapping="Wrap" />
+        <TextBlock Grid.Row="6"
+                   Margin="0,1,0,0"
+                   Text="{Binding Shortcuts}"
+                   TextWrapping="Wrap" />
+    </Grid>
+</windowManager:ManagedWindow>

@@ -1,0 +1,30 @@
+<windowManager:ManagedWindow xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:windowManager="clr-namespace:Iciclecreek.Avalonia.WindowManager;assembly=Iciclecreek.Avalonia.WindowManager"
+        x:Class="ROOT.Etcd.Configuration.CLI.Views.ConfirmationWindow"
+        Width="64"
+        Height="12"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False">
+    <Grid Margin="1" RowDefinitions="*,Auto,Auto">
+        <TextBlock Grid.Row="0"
+                   x:Name="MessageText"
+                   TextWrapping="Wrap" />
+        <StackPanel Grid.Row="1"
+                    Margin="0,1,0,0"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Center"
+                    Spacing="2">
+            <Button x:Name="OkButton"
+                    Content="[OK]"
+                    Click="OkButtonClick" />
+            <Button x:Name="CancelButton"
+                    Content="[Cancel]"
+                    Click="CancelButtonClick" />
+        </StackPanel>
+        <TextBlock Grid.Row="2"
+                   Margin="0,1,0,0"
+                   Text="[TAB] Select / [ENTER] Activate / [ESC] Cancel" 
+                   TextWrapping="Wrap" />
+    </Grid>
+</windowManager:ManagedWindow>

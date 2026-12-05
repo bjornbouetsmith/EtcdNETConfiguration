@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ROOT.Etcd.Configuration.CLI.ViewModels"
+             xmlns:views="using:ROOT.Etcd.Configuration.CLI.Views"
+             x:Class="ROOT.Etcd.Configuration.CLI.Views.MainView"
+             x:DataType="vm:MainWindowViewModel">
+    <Grid Margin="1" RowDefinitions="Auto,Auto,*">
+        <TextBlock Grid.Row="0" Text="Etcd Configuration CLI" />
+        <TextBlock Grid.Row="1" Text="{Binding Status}" />
+        <views:ConfigurationTabView Grid.Row="2"
+                                    HorizontalAlignment="Stretch"
+                                    VerticalAlignment="Stretch"
+                                    DataContext="{Binding Tabs}" />
+    </Grid>
+</UserControl>

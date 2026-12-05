@@ -1,0 +1,43 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ROOT.Etcd.Configuration.CLI.ViewModels"
+        xmlns:models="using:ROOT.Etcd.Configuration.CLI.Models"
+        xmlns:managedWindows="clr-namespace:Consolonia.ManagedWindows;assembly=Consolonia.ManagedWindows"
+        x:Class="ROOT.Etcd.Configuration.CLI.Views.ConnectWindow"
+        x:DataType="vm:ConnectViewModel"
+        Title="Connect to environment"
+        WindowState="Maximized">
+    <Window.Styles>
+        <managedWindows:AutoManagedWindowStyles />
+    </Window.Styles>
+    <Border Width="72"
+            Height="11"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            BorderBrush="{DynamicResource ThemeBorderMidBrush}"
+            BorderThickness="1">
+        <Grid Margin="1" RowDefinitions="Auto,Auto,*,Auto,Auto">
+            <TextBlock Grid.Row="0" Text="Select an environment:" />
+            <ComboBox Grid.Row="1"
+                      x:Name="EnvironmentComboBox"
+                      HorizontalAlignment="Stretch"
+                      ItemsSource="{Binding Environments}"
+                      SelectedItem="{Binding SelectedEnvironment, Mode=TwoWay}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="models:Environment">
+                        <TextBlock Text="{Binding Name}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Grid.Row="2"
+                       Margin="0,1,0,0"
+                       Foreground="Red"
+                       Text="{Binding StatusMessage}"
+                       TextWrapping="Wrap" />
+            <TextBlock Grid.Row="4"
+                       Margin="0,1,0,0"
+                       Text="{Binding Shortcuts}"
+                       TextWrapping="Wrap" />
+        </Grid>
+    </Border>
+</Window>

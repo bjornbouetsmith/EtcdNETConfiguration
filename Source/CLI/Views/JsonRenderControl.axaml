@@ -1,0 +1,12 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ROOT.Etcd.Configuration.CLI.ViewModels"
+             x:Class="ROOT.Etcd.Configuration.CLI.Views.JsonRenderControl"
+             x:DataType="vm:JsonRenderViewModel">
+    <TextBox Text="{Binding Json, Mode=OneWay}"
+             AcceptsReturn="True"
+             IsReadOnly="True"
+             TextWrapping="NoWrap"
+             ScrollViewer.VerticalScrollBarVisibility="Auto"
+             ScrollViewer.HorizontalScrollBarVisibility="Auto" />
+</UserControl>
