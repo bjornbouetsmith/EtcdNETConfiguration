@@ -11,7 +11,6 @@ using Iciclecreek.Avalonia.WindowManager;
 using ROOT.Etcd.Configuration.CLI.Models;
 using ROOT.Etcd.Configuration.CLI.Services;
 using ROOT.Etcd.Configuration.CLI.ViewModels;
-using Environment = ROOT.Etcd.Configuration.CLI.Models.Environment;
 
 namespace ROOT.Etcd.Configuration.CLI.Views;
 
@@ -41,7 +40,7 @@ public partial class EnvironmentEditorWindow : ManagedWindow
     /// </summary>
     /// <param name="mode">Whether an environment is created or edited.</param>
     /// <param name="environment">The environment to edit, or <see langword="null"/> when creating.</param>
-    public void Initialize(EnvironmentEditMode mode, Environment? environment)
+    public void Initialize(EnvironmentEditMode mode, EtcdEnvironment? environment)
     {
         _viewModel = new EnvironmentEditorViewModel(_repository, mode, environment);
         DataContext = _viewModel;

@@ -3,7 +3,6 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Microsoft.Extensions.DependencyInjection;
 using ROOT.Etcd.Configuration.CLI.Models;
 using ROOT.Etcd.Configuration.CLI.Views;
-using Environment = ROOT.Etcd.Configuration.CLI.Models.Environment;
 
 namespace ROOT.Etcd.Configuration.CLI.Services;
 
@@ -37,10 +36,10 @@ public sealed class ApplicationCoordinator
         lifetime.MainWindow = _connectWindow;
     }
 
-    private void ConnectWindowOnConnected(object? sender, Environment environment)
+    private void ConnectWindowOnConnected(object? sender, EtcdEnvironment etcdEnvironment)
     {
         var mainView = _services.GetRequiredService<MainView>();
-        mainView.Connect(environment);
+        mainView.Connect(etcdEnvironment);
 
         if (_connectWindow is null)
         {

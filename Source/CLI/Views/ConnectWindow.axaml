@@ -28,7 +28,7 @@
                           ItemsSource="{Binding Environments}"
                           SelectedItem="{Binding SelectedEnvironment, Mode=TwoWay}">
                     <ComboBox.ItemTemplate>
-                        <DataTemplate x:DataType="models:Environment">
+                        <DataTemplate x:DataType="models:EtcdEnvironment">
                             <TextBlock Text="{Binding Name}" />
                         </DataTemplate>
                     </ComboBox.ItemTemplate>

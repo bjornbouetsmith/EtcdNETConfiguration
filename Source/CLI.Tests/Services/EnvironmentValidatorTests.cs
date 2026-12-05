@@ -1,12 +1,11 @@
 using ROOT.Etcd.Configuration.CLI.Models;
 using ROOT.Etcd.Configuration.CLI.Services;
-using Environment = ROOT.Etcd.Configuration.CLI.Models.Environment;
 
 namespace ROOT.Etcd.Configuration.CLI.Tests.Services;
 
 public sealed class EnvironmentValidatorTests
 {
-    private static readonly Environment[] KnownEnvironments =
+    private static readonly EtcdEnvironment[] KnownEnvironments =
     [
         new("Dev"),
         new("Prod"),

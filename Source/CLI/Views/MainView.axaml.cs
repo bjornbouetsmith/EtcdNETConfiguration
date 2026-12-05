@@ -2,7 +2,6 @@ using System;
 using Avalonia.Controls;
 using ROOT.Etcd.Configuration.CLI.Models;
 using ROOT.Etcd.Configuration.CLI.ViewModels;
-using Environment = ROOT.Etcd.Configuration.CLI.Models.Environment;
 
 namespace ROOT.Etcd.Configuration.CLI.Views;
 
@@ -28,9 +27,9 @@ public partial class MainView : UserControl
     /// <summary>
     /// Connects the main view to the selected environment.
     /// </summary>
-    /// <param name="environment">The selected environment.</param>
-    public void Connect(Environment environment)
+    /// <param name="etcdEnvironment">The selected environment.</param>
+    public void Connect(EtcdEnvironment etcdEnvironment)
     {
-        _viewModel.Connect(environment);
+        _viewModel.Connect(etcdEnvironment);
     }
 }

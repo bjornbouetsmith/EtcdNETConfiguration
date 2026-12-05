@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using ROOT.Etcd.Configuration.CLI.Models;
-using Environment = ROOT.Etcd.Configuration.CLI.Models.Environment;
 
 namespace ROOT.Etcd.Configuration.CLI.Services;
 
@@ -20,7 +19,7 @@ public static class EnvironmentValidator
     /// <returns>An error message, or <see langword="null"/> when the name is valid.</returns>
     public static string? ValidateName(
         string? name,
-        IEnumerable<Environment> environments,
+        IEnumerable<EtcdEnvironment> environments,
         string? currentName = null)
     {
         ArgumentNullException.ThrowIfNull(environments);

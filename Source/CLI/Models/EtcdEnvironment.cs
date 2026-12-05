@@ -7,22 +7,22 @@ namespace ROOT.Etcd.Configuration.CLI.Models;
 /// <summary>
 /// A named etcd environment consisting of one or more server URLs.
 /// </summary>
-public sealed class Environment
+public sealed class EtcdEnvironment
 {
     /// <summary>
-    /// Initializes a new instance of the <see cref="Environment"/> class.
+    /// Initializes a new instance of the <see cref="EtcdEnvironment"/> class.
     /// Required by the JSON serializer.
     /// </summary>
-    public Environment()
+    public EtcdEnvironment()
     {
     }
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="Environment"/> class.
+    /// Initializes a new instance of the <see cref="EtcdEnvironment"/> class.
     /// </summary>
     /// <param name="name">The environment name.</param>
     /// <param name="servers">The environment server URLs.</param>
-    public Environment(string name, IEnumerable<string>? servers = null)
+    public EtcdEnvironment(string name, IEnumerable<string>? servers = null)
     {
         Name = name ?? throw new ArgumentNullException(nameof(name));
         Servers = servers?.ToList() ?? [];
@@ -42,8 +42,8 @@ public sealed class Environment
     /// Creates a deep copy of this environment.
     /// </summary>
     /// <returns>A copy that can be edited without changing this instance.</returns>
-    public Environment Clone()
+    public EtcdEnvironment Clone()
     {
-        return new Environment(Name, Servers);
+        return new EtcdEnvironment(Name, Servers);
     }
 }

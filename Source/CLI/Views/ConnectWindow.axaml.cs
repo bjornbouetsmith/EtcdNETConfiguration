@@ -7,7 +7,6 @@ using Avalonia.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using ROOT.Etcd.Configuration.CLI.Models;
 using ROOT.Etcd.Configuration.CLI.ViewModels;
-using Environment = ROOT.Etcd.Configuration.CLI.Models.Environment;
 
 namespace ROOT.Etcd.Configuration.CLI.Views;
 
@@ -39,7 +38,7 @@ public partial class ConnectWindow : Window
     /// <summary>
     /// Occurs when the user chooses to connect to an environment.
     /// </summary>
-    public event EventHandler<Environment>? Connected;
+    public event EventHandler<EtcdEnvironment>? Connected;
 
     /// <inheritdoc />
     protected override void OnOpened(EventArgs e)
@@ -112,7 +111,7 @@ public partial class ConnectWindow : Window
         }
     }
 
-    private async Task ShowEditorAsync(EnvironmentEditMode mode, Environment? environment)
+    private async Task ShowEditorAsync(EnvironmentEditMode mode, EtcdEnvironment? environment)
     {
         _dialogOpen = true;
 

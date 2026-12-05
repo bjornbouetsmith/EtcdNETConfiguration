@@ -4,7 +4,6 @@ using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using ROOT.Etcd.Configuration.CLI.Models;
 using ROOT.Etcd.Configuration.CLI.Services;
-using Environment = ROOT.Etcd.Configuration.CLI.Models.Environment;
 
 namespace ROOT.Etcd.Configuration.CLI.ViewModels;
 
@@ -16,7 +15,7 @@ public sealed partial class ConnectViewModel : ObservableObject
     private readonly IEnvironmentRepository _repository;
 
     [ObservableProperty]
-    private Environment? _selectedEnvironment;
+    private EtcdEnvironment? _selectedEnvironment;
 
     [ObservableProperty]
     private string? _statusMessage;
@@ -33,7 +32,7 @@ public sealed partial class ConnectViewModel : ObservableObject
     /// <summary>
     /// Gets the environments shown in the drop down.
     /// </summary>
-    public ObservableCollection<Environment> Environments { get; } = [];
+    public ObservableCollection<EtcdEnvironment> Environments { get; } = [];
 
     private readonly string _shortcutText =
         "[CTRL]+[N] New / [CTRL]+[E] Edit / [ENTER] Connect / [ESC] Exit";
@@ -73,7 +72,7 @@ public sealed partial class ConnectViewModel : ObservableObject
     /// Gets the currently selected environment, or <see langword="null"/> when none is selected.
     /// </summary>
     /// <returns>The selected environment.</returns>
-    public Environment? GetSelectedEnvironment()
+    public EtcdEnvironment? GetSelectedEnvironment()
     {
         return SelectedEnvironment;
     }

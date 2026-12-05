@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using CommunityToolkit.Mvvm.ComponentModel;
 using ROOT.Etcd.Configuration.CLI.Models;
-using Environment = ROOT.Etcd.Configuration.CLI.Models.Environment;
 
 namespace ROOT.Etcd.Configuration.CLI.ViewModels;
 
@@ -21,17 +20,17 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// <summary>
     /// Gets the environment this window is connected to.
     /// </summary>
-    public Environment? Environment { get; private set; }
+    public EtcdEnvironment? Environment { get; private set; }
 
     /// <summary>
     /// Connects the main window to an environment.
     /// </summary>
-    /// <param name="environment">The selected environment.</param>
-    public void Connect(Environment environment)
+    /// <param name="etcdEnvironment">The selected environment.</param>
+    public void Connect(EtcdEnvironment etcdEnvironment)
     {
-        ArgumentNullException.ThrowIfNull(environment);
-        Environment = environment;
-        Status = $"Connected to {environment.Name}";
+        ArgumentNullException.ThrowIfNull(etcdEnvironment);
+        Environment = etcdEnvironment;
+        Status = $"Connected to {etcdEnvironment.Name}";
     }
 
     private static IEnumerable<ConfigurationKeyValue> CreateStubEntries()

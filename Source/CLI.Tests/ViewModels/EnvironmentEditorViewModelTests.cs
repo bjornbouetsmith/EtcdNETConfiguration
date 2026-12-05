@@ -3,7 +3,6 @@ using System.Linq;
 using ROOT.Etcd.Configuration.CLI.Models;
 using ROOT.Etcd.Configuration.CLI.Services;
 using ROOT.Etcd.Configuration.CLI.ViewModels;
-using Environment = ROOT.Etcd.Configuration.CLI.Models.Environment;
 
 namespace ROOT.Etcd.Configuration.CLI.Tests.ViewModels;
 
@@ -12,7 +11,7 @@ public sealed class EnvironmentEditorViewModelTests
     [Fact]
     public void CommitNamePersistsAndEndsEditing()
     {
-        var repository = new FakeRepository([new Environment("Dev", ["https://dev:2379"])]);
+        var repository = new FakeRepository([new EtcdEnvironment("Dev", ["https://dev:2379"])]);
         var viewModel = CreateEditViewModel(repository, "Dev");
 
         Assert.True(viewModel.BeginNameEdit());
@@ -30,8 +29,8 @@ public sealed class EnvironmentEditorViewModelTests
     {
         var repository = new FakeRepository(
         [
-            new Environment("Dev"),
-            new Environment("Prod"),
+            new EtcdEnvironment("Dev"),
+            new EtcdEnvironment("Prod"),
         ]);
         var viewModel = CreateEditViewModel(repository, "Dev");
 
@@ -49,8 +48,8 @@ public sealed class EnvironmentEditorViewModelTests
     {
         var repository = new FakeRepository(
         [
-            new Environment("Dev"),
-            new Environment("Prod"),
+            new EtcdEnvironment("Dev"),
+            new EtcdEnvironment("Prod"),
         ]);
         var viewModel = CreateEditViewModel(repository, "Dev");
 
@@ -65,7 +64,7 @@ public sealed class EnvironmentEditorViewModelTests
     [Fact]
     public void ValidationMessageExposesServerError()
     {
-        var repository = new FakeRepository([new Environment("Dev")]);
+        var repository = new FakeRepository([new EtcdEnvironment("Dev")]);
         var viewModel = CreateEditViewModel(repository, "Dev");
         var row = viewModel.AddServer();
 
@@ -86,7 +85,7 @@ public sealed class EnvironmentEditorViewModelTests
     [Fact]
     public void CommitNameDoesNotPersistUnchangedName()
     {
-        var repository = new FakeRepository([new Environment("Dev")]);
+        var repository = new FakeRepository([new EtcdEnvironment("Dev")]);
         var viewModel = CreateEditViewModel(repository, "Dev");
 
         Assert.True(viewModel.BeginNameEdit());
@@ -99,7 +98,7 @@ public sealed class EnvironmentEditorViewModelTests
     [Fact]
     public void CommitNameFailureKeepsEditing()
     {
-        var repository = new FakeRepository([new Environment("Dev")])
+        var repository = new FakeRepository([new EtcdEnvironment("Dev")])
         {
             SaveResult = EnvironmentSaveResult.Failure("disk full"),
         };
@@ -117,7 +116,7 @@ public sealed class EnvironmentEditorViewModelTests
     [Fact]
     public void NewServerIsPersistedOnCommit()
     {
-        var repository = new FakeRepository([new Environment("Dev")]);
+        var repository = new FakeRepository([new EtcdEnvironment("Dev")]);
         var viewModel = CreateEditViewModel(repository, "Dev");
         var row = viewModel.AddServer();
 
@@ -139,7 +138,7 @@ public sealed class EnvironmentEditorViewModelTests
     [Fact]
     public void CancelNewServerRemovesRowWithoutSaving()
     {
-        var repository = new FakeRepository([new Environment("Dev")]);
+        var repository = new FakeRepository([new EtcdEnvironment("Dev")]);
         var viewModel = CreateEditViewModel(repository, "Dev");
         var row = viewModel.AddServer();
 
@@ -154,7 +153,7 @@ public sealed class EnvironmentEditorViewModelTests
     [Fact]
     public void CommitServerFailureKeepsEditMode()
     {
-        var repository = new FakeRepository([new Environment("Dev")])
+        var repository = new FakeRepository([new EtcdEnvironment("Dev")])
         {
             SaveResult = EnvironmentSaveResult.Failure("disk full"),
         };
@@ -173,7 +172,7 @@ public sealed class EnvironmentEditorViewModelTests
     [Fact]
     public void DeleteServerFailureKeepsRow()
     {
-        var repository = new FakeRepository([new Environment("Dev", ["https://dev:2379"])])
+        var repository = new FakeRepository([new EtcdEnvironment("Dev", ["https://dev:2379"])])
         {
             SaveResult = EnvironmentSaveResult.Failure("disk full"),
         };
@@ -190,7 +189,7 @@ public sealed class EnvironmentEditorViewModelTests
     public void DeleteServerSuccessRemovesRow()
     {
         var repository = new FakeRepository(
-            [new Environment("Dev", ["https://dev:2379", "https://dev2:2379"])]);
+            [new EtcdEnvironment("Dev", ["https://dev:2379", "https://dev2:2379"])]);
         var viewModel = CreateEditViewModel(repository, "Dev");
         var row = viewModel.Servers[0];
 
@@ -205,7 +204,7 @@ public sealed class EnvironmentEditorViewModelTests
     [Fact]
     public void ServerRowsCannotBeDeletedWhileEditing()
     {
-        var repository = new FakeRepository([new Environment("Dev", ["https://dev:2379"])]);
+        var repository = new FakeRepository([new EtcdEnvironment("Dev", ["https://dev:2379"])]);
         var viewModel = CreateEditViewModel(repository, "Dev");
         var row = Assert.Single(viewModel.Servers);
 
@@ -220,14 +219,14 @@ public sealed class EnvironmentEditorViewModelTests
         return new EnvironmentEditorViewModel(
             repository,
             EnvironmentEditMode.Edit,
-            new Environment(name));
+            new EtcdEnvironment(name));
     }
 
     private sealed class FakeRepository : IEnvironmentRepository
     {
-        private readonly List<Environment> _environments;
+        private readonly List<EtcdEnvironment> _environments;
 
-        public FakeRepository(IEnumerable<Environment> environments)
+        public FakeRepository(IEnumerable<EtcdEnvironment> environments)
         {
             _environments = environments.Select(environment => environment.Clone()).ToList();
         }
@@ -236,7 +235,7 @@ public sealed class EnvironmentEditorViewModelTests
 
         public int SaveCount { get; private set; }
 
-        public IReadOnlyList<Environment>? LastSaved { get; private set; }
+        public IReadOnlyList<EtcdEnvironment>? LastSaved { get; private set; }
 
         public EnvironmentLoadResult Load()
         {
@@ -244,7 +243,7 @@ public sealed class EnvironmentEditorViewModelTests
                 _environments.Select(environment => environment.Clone()).ToArray());
         }
 
-        public EnvironmentSaveResult Save(IReadOnlyList<Environment> environments)
+        public EnvironmentSaveResult Save(IReadOnlyList<EtcdEnvironment> environments)
         {
             SaveCount++;
             LastSaved = environments.Select(environment => environment.Clone()).ToArray();

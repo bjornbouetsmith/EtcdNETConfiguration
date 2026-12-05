@@ -7,7 +7,6 @@ using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using ROOT.Etcd.Configuration.CLI.Models;
 using ROOT.Etcd.Configuration.CLI.Services;
-using Environment = ROOT.Etcd.Configuration.CLI.Models.Environment;
 
 namespace ROOT.Etcd.Configuration.CLI.ViewModels;
 
@@ -33,7 +32,7 @@ public enum EnvironmentEditMode
 public sealed partial class EnvironmentEditorViewModel : ObservableObject
 {
     private readonly IEnvironmentRepository _repository;
-    private List<Environment> _environments;
+    private List<EtcdEnvironment> _environments;
     private int _targetIndex = -1;
     private string _persistedName = string.Empty;
 
@@ -61,7 +60,7 @@ public sealed partial class EnvironmentEditorViewModel : ObservableObject
     public EnvironmentEditorViewModel(
         IEnvironmentRepository repository,
         EnvironmentEditMode mode,
-        Environment? environment)
+        EtcdEnvironment? environment)
     {
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
         Mode = mode;
@@ -213,7 +212,7 @@ public sealed partial class EnvironmentEditorViewModel : ObservableObject
 
         if (targetIndex < 0)
         {
-            candidate.Add(new Environment(trimmed));
+            candidate.Add(new EtcdEnvironment(trimmed));
             targetIndex = candidate.Count - 1;
         }
         else

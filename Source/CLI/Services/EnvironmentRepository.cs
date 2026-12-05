@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using ROOT.Etcd.Configuration.CLI.Models;
-using Environment = ROOT.Etcd.Configuration.CLI.Models.Environment;
 
 namespace ROOT.Etcd.Configuration.CLI.Services;
 
@@ -24,7 +23,7 @@ public interface IEnvironmentRepository
     /// </summary>
     /// <param name="environments">The complete set of environments to persist.</param>
     /// <returns>The result of the save operation.</returns>
-    EnvironmentSaveResult Save(IReadOnlyList<Environment> environments);
+    EnvironmentSaveResult Save(IReadOnlyList<EtcdEnvironment> environments);
 }
 
 /// <summary>
@@ -33,7 +32,7 @@ public interface IEnvironmentRepository
 public sealed class EnvironmentLoadResult
 {
     private EnvironmentLoadResult(
-        IReadOnlyList<Environment> environments,
+        IReadOnlyList<EtcdEnvironment> environments,
         string? message,
         bool loadedFromBackup,
         bool failed)
@@ -47,7 +46,7 @@ public sealed class EnvironmentLoadResult
     /// <summary>
     /// Gets the loaded environments. This is empty when loading failed.
     /// </summary>
-    public IReadOnlyList<Environment> Environments { get; }
+    public IReadOnlyList<EtcdEnvironment> Environments { get; }
 
     /// <summary>
     /// Gets a message that should be shown to the user, if any.
@@ -69,7 +68,7 @@ public sealed class EnvironmentLoadResult
     /// </summary>
     /// <param name="environments">The loaded environments.</param>
     /// <returns>The load result.</returns>
-    public static EnvironmentLoadResult Success(IReadOnlyList<Environment> environments)
+    public static EnvironmentLoadResult Success(IReadOnlyList<EtcdEnvironment> environments)
     {
         return new EnvironmentLoadResult(environments, null, false, false);
     }
@@ -80,7 +79,7 @@ public sealed class EnvironmentLoadResult
     /// <param name="environments">The loaded environments.</param>
     /// <param name="message">A message describing the recovery.</param>
     /// <returns>The load result.</returns>
-    public static EnvironmentLoadResult Restored(IReadOnlyList<Environment> environments, string message)
+    public static EnvironmentLoadResult Restored(IReadOnlyList<EtcdEnvironment> environments, string message)
     {
         return new EnvironmentLoadResult(environments, message, true, false);
     }
@@ -235,7 +234,7 @@ public sealed class EnvironmentRepository : IEnvironmentRepository
     }
 
     /// <inheritdoc />
-    public EnvironmentSaveResult Save(IReadOnlyList<Environment> environments)
+    public EnvironmentSaveResult Save(IReadOnlyList<EtcdEnvironment> environments)
     {
         ArgumentNullException.ThrowIfNull(environments);
 
@@ -293,7 +292,7 @@ public sealed class EnvironmentRepository : IEnvironmentRepository
         }
     }
 
-    private string TryPersistRestoredBackup(IReadOnlyList<Environment> environments)
+    private string TryPersistRestoredBackup(IReadOnlyList<EtcdEnvironment> environments)
     {
         try
         {
@@ -306,10 +305,10 @@ public sealed class EnvironmentRepository : IEnvironmentRepository
         }
     }
 
-    private static Environment[] ReadFile(string path)
+    private static EtcdEnvironment[] ReadFile(string path)
     {
         var json = File.ReadAllText(path);
-        var environments = JsonSerializer.Deserialize<List<Environment>>(json, JsonOptions);
+        var environments = JsonSerializer.Deserialize<List<EtcdEnvironment>>(json, JsonOptions);
 
         if (environments is null)
         {
@@ -319,14 +318,14 @@ public sealed class EnvironmentRepository : IEnvironmentRepository
         return environments.Select(Sanitize).ToArray();
     }
 
-    private static Environment Sanitize(Environment environment)
+    private static EtcdEnvironment Sanitize(EtcdEnvironment etcdEnvironment)
     {
-        return new Environment(
-            environment.Name ?? string.Empty,
-            (environment.Servers ?? []).Where(server => server is not null));
+        return new EtcdEnvironment(
+            etcdEnvironment.Name ?? string.Empty,
+            (etcdEnvironment.Servers ?? []).Where(server => server is not null));
     }
 
-    private static void WriteAtomically(IReadOnlyList<Environment> environments, string path)
+    private static void WriteAtomically(IReadOnlyList<EtcdEnvironment> environments, string path)
     {
         var temporaryPath = path + ".tmp";
 

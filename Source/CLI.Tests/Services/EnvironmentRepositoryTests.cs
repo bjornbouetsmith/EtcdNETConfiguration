@@ -3,7 +3,6 @@ using System.IO;
 using System.Linq;
 using ROOT.Etcd.Configuration.CLI.Models;
 using ROOT.Etcd.Configuration.CLI.Services;
-using Environment = ROOT.Etcd.Configuration.CLI.Models.Environment;
 
 namespace ROOT.Etcd.Configuration.CLI.Tests.Services;
 
@@ -41,7 +40,7 @@ public sealed class EnvironmentRepositoryTests
         using var directory = new TempDirectory();
         var repository = new EnvironmentRepository(directory.Path);
 
-        var result = repository.Save([new Environment("Dev", ["https://localhost:2379"])]);
+        var result = repository.Save([new EtcdEnvironment("Dev", ["https://localhost:2379"])]);
 
         Assert.True(result.Success);
         Assert.True(File.Exists(repository.EnvironmentsFilePath));
@@ -55,8 +54,8 @@ public sealed class EnvironmentRepositoryTests
         using var directory = new TempDirectory();
         var repository = new EnvironmentRepository(directory.Path);
 
-        Assert.True(repository.Save([new Environment("Dev", ["https://localhost:2379"])]).Success);
-        Assert.True(repository.Save([new Environment("Prod", ["https://prod:2379"])]).Success);
+        Assert.True(repository.Save([new EtcdEnvironment("Dev", ["https://localhost:2379"])]).Success);
+        Assert.True(repository.Save([new EtcdEnvironment("Prod", ["https://prod:2379"])]).Success);
 
         var loaded = repository.Load();
         var current = Assert.Single(loaded.Environments);
@@ -86,7 +85,7 @@ public sealed class EnvironmentRepositoryTests
         File.WriteAllText(repository.EnvironmentsFilePath, originalJson);
         Directory.CreateDirectory(repository.BackupFilePath);
 
-        var result = repository.Save([new Environment("Changed")]);
+        var result = repository.Save([new EtcdEnvironment("Changed")]);
 
         Assert.False(result.Success);
         Assert.Contains("backup", result.ErrorMessage!);
