@@ -18,7 +18,9 @@
                 VerticalAlignment="Center"
                 BorderBrush="{DynamicResource ThemeBorderMidBrush}"
                 BorderThickness="1">
-            <Grid Margin="1" RowDefinitions="Auto,Auto">
+            <Grid Margin="1"
+                  VerticalAlignment="Top"
+                  RowDefinitions="Auto,Auto">
                 <TextBlock Grid.Row="0" Text="Select an environment:" />
                 <ComboBox Grid.Row="1"
                           x:Name="EnvironmentComboBox"
