@@ -8,23 +8,18 @@
         Height="20"
         WindowStartupLocation="CenterScreen"
         CanResize="False">
-    <Grid Margin="1" RowDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto">
+    <Grid Margin="1" RowDefinitions="Auto,Auto,Auto,*,Auto,Auto">
         <TextBlock Grid.Row="0" Text="Name" />
         <TextBox Grid.Row="1"
                  x:Name="NameTextBox"
                  Text="{Binding Name, Mode=TwoWay}"
                  IsReadOnly="{Binding IsNameReadOnly}" />
-        <TextBlock Grid.Row="2"
-                   Foreground="Red"
-                   Text="{Binding NameError}"
-                   IsVisible="{Binding HasNameError}"
-                   TextWrapping="Wrap" />
 
-        <TextBlock Grid.Row="3"
+        <TextBlock Grid.Row="2"
                    Margin="0,1,0,0"
                    Text="Servers" />
 
-        <Border Grid.Row="4"
+        <Border Grid.Row="3"
                 BorderBrush="{DynamicResource ThemeBorderMidBrush}"
                 BorderThickness="1">
             <Grid RowDefinitions="Auto,*">
@@ -43,18 +38,11 @@
                          SelectionMode="Single">
                     <ListBox.ItemTemplate>
                         <DataTemplate x:DataType="vm:ServerRowViewModel">
-                            <Grid RowDefinitions="Auto,Auto">
-                                <TextBlock Grid.Row="0"
-                                           Text="{Binding DisplayValue}"
+                            <Grid>
+                                <TextBlock Text="{Binding DisplayValue}"
                                            IsVisible="{Binding IsNotEditing}" />
-                                <TextBox Grid.Row="0"
-                                         Text="{Binding Value, Mode=TwoWay}"
+                                <TextBox Text="{Binding Value, Mode=TwoWay}"
                                          IsVisible="{Binding IsEditing}" />
-                                <TextBlock Grid.Row="1"
-                                           Foreground="Red"
-                                           Text="{Binding ErrorMessage}"
-                                           IsVisible="{Binding HasError}"
-                                           TextWrapping="Wrap" />
                             </Grid>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
@@ -62,12 +50,17 @@
             </Grid>
         </Border>
 
+        <StackPanel Grid.Row="4"
+                    Margin="0,1,0,0">
+            <TextBlock Foreground="Red"
+                       Text="{Binding ValidationMessage}"
+                       IsVisible="{Binding HasValidationError}"
+                       TextWrapping="Wrap" />
+            <TextBlock Foreground="Red"
+                       Text="{Binding StatusMessage}"
+                       TextWrapping="Wrap" />
+        </StackPanel>
         <TextBlock Grid.Row="5"
-                   Margin="0,1,0,0"
-                   Foreground="Red"
-                   Text="{Binding StatusMessage}"
-                   TextWrapping="Wrap" />
-        <TextBlock Grid.Row="6"
                    Margin="0,1,0,0"
                    Text="{Binding Shortcuts}"
                    TextWrapping="Wrap" />

@@ -45,6 +45,45 @@ public sealed class EnvironmentEditorViewModelTests
     }
 
     [Fact]
+    public void ValidationMessageExposesNameError()
+    {
+        var repository = new FakeRepository(
+        [
+            new Environment("Dev"),
+            new Environment("Prod"),
+        ]);
+        var viewModel = CreateEditViewModel(repository, "Dev");
+
+        Assert.True(viewModel.BeginNameEdit());
+        viewModel.Name = "Prod";
+        Assert.False(viewModel.CommitName());
+
+        Assert.Equal("Name must be unique.", viewModel.ValidationMessage);
+        Assert.True(viewModel.HasValidationError);
+    }
+
+    [Fact]
+    public void ValidationMessageExposesServerError()
+    {
+        var repository = new FakeRepository([new Environment("Dev")]);
+        var viewModel = CreateEditViewModel(repository, "Dev");
+        var row = viewModel.AddServer();
+
+        Assert.NotNull(row);
+        row.Value = "not a url";
+        Assert.False(viewModel.CommitServer(row));
+
+        Assert.Equal("Server must be a valid http or https URL.", viewModel.ValidationMessage);
+        Assert.True(viewModel.HasValidationError);
+
+        row.Value = "https://dev:2379";
+        Assert.True(viewModel.CommitServer(row));
+
+        Assert.Null(viewModel.ValidationMessage);
+        Assert.False(viewModel.HasValidationError);
+    }
+
+    [Fact]
     public void CommitNameDoesNotPersistUnchangedName()
     {
         var repository = new FakeRepository([new Environment("Dev")]);

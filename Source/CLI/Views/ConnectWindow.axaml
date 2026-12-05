@@ -10,34 +10,36 @@
     <Window.Styles>
         <managedWindows:AutoManagedWindowStyles />
     </Window.Styles>
-    <Border Width="72"
-            Height="11"
-            HorizontalAlignment="Center"
-            VerticalAlignment="Center"
-            BorderBrush="{DynamicResource ThemeBorderMidBrush}"
-            BorderThickness="1">
-        <Grid Margin="1" RowDefinitions="Auto,Auto,*,Auto,Auto">
-            <TextBlock Grid.Row="0" Text="Select an environment:" />
-            <ComboBox Grid.Row="1"
-                      x:Name="EnvironmentComboBox"
-                      HorizontalAlignment="Stretch"
-                      ItemsSource="{Binding Environments}"
-                      SelectedItem="{Binding SelectedEnvironment, Mode=TwoWay}">
-                <ComboBox.ItemTemplate>
-                    <DataTemplate x:DataType="models:Environment">
-                        <TextBlock Text="{Binding Name}" />
-                    </DataTemplate>
-                </ComboBox.ItemTemplate>
-            </ComboBox>
-            <TextBlock Grid.Row="2"
-                       Margin="0,1,0,0"
-                       Foreground="Red"
-                       Text="{Binding StatusMessage}"
-                       TextWrapping="Wrap" />
-            <TextBlock Grid.Row="4"
-                       Margin="0,1,0,0"
-                       Text="{Binding Shortcuts}"
-                       TextWrapping="Wrap" />
-        </Grid>
-    </Border>
+    <Grid Margin="1" RowDefinitions="*,Auto,Auto">
+        <Border Grid.Row="0"
+                Width="72"
+                Height="9"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                BorderBrush="{DynamicResource ThemeBorderMidBrush}"
+                BorderThickness="1">
+            <Grid Margin="1" RowDefinitions="Auto,Auto">
+                <TextBlock Grid.Row="0" Text="Select an environment:" />
+                <ComboBox Grid.Row="1"
+                          x:Name="EnvironmentComboBox"
+                          HorizontalAlignment="Stretch"
+                          ItemsSource="{Binding Environments}"
+                          SelectedItem="{Binding SelectedEnvironment, Mode=TwoWay}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="models:Environment">
+                            <TextBlock Text="{Binding Name}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </Grid>
+        </Border>
+        <TextBlock Grid.Row="1"
+                   Margin="0,1,0,0"
+                   Foreground="Red"
+                   Text="{Binding StatusMessage}"
+                   TextWrapping="Wrap" />
+        <TextBlock Grid.Row="2"
+                   Text="{Binding Shortcuts}"
+                   TextWrapping="Wrap" />
+    </Grid>
 </Window>

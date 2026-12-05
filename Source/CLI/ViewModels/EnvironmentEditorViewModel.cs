@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
+using System.ComponentModel;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using ROOT.Etcd.Configuration.CLI.Models;
@@ -63,6 +65,7 @@ public sealed partial class EnvironmentEditorViewModel : ObservableObject
     {
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
         Mode = mode;
+        Servers.CollectionChanged += OnServersCollectionChanged;
 
         var loadResult = _repository.Load();
         _environments = loadResult.Environments.Select(item => item.Clone()).ToList();
@@ -114,6 +117,19 @@ public sealed partial class EnvironmentEditorViewModel : ObservableObject
     /// Gets a value indicating whether the name field has an error.
     /// </summary>
     public bool HasNameError => !string.IsNullOrEmpty(NameError);
+
+    /// <summary>
+    /// Gets the validation error to show above the shortcuts row, or <see langword="null"/> when all input is valid.
+    /// </summary>
+    public string? ValidationMessage =>
+        NameError ?? Servers
+            .Select(server => server.ErrorMessage)
+            .FirstOrDefault(message => !string.IsNullOrEmpty(message));
+
+    /// <summary>
+    /// Gets a value indicating whether there is a validation error to show.
+    /// </summary>
+    public bool HasValidationError => !string.IsNullOrEmpty(ValidationMessage);
 
     /// <summary>
     /// Gets a value indicating whether any field or server row is in edit mode.
@@ -447,9 +463,45 @@ public sealed partial class EnvironmentEditorViewModel : ObservableObject
         OnPropertyChanged(nameof(Shortcuts));
     }
 
+    private void RaiseValidationMessageChanged()
+    {
+        OnPropertyChanged(nameof(ValidationMessage));
+        OnPropertyChanged(nameof(HasValidationError));
+    }
+
+    private void OnServersCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (e.OldItems is not null)
+        {
+            foreach (ServerRowViewModel row in e.OldItems)
+            {
+                row.PropertyChanged -= OnServerPropertyChanged;
+            }
+        }
+
+        if (e.NewItems is not null)
+        {
+            foreach (ServerRowViewModel row in e.NewItems)
+            {
+                row.PropertyChanged += OnServerPropertyChanged;
+            }
+        }
+
+        RaiseValidationMessageChanged();
+    }
+
+    private void OnServerPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ServerRowViewModel.ErrorMessage))
+        {
+            RaiseValidationMessageChanged();
+        }
+    }
+
     partial void OnNameErrorChanged(string? value)
     {
         OnPropertyChanged(nameof(HasNameError));
+        RaiseValidationMessageChanged();
     }
 
     partial void OnIsNameEditingChanged(bool value)
