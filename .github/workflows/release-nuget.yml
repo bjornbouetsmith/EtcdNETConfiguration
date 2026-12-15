@@ -4,17 +4,21 @@ on:
   workflow_dispatch:
 
 jobs:
-  # Build, test and pack with the shared pipeline. Publishing to nuget.org is
-  # disabled here because NuGet/login must run in this repository's workflow
-  # file for the OIDC token to match the nuget.org Trusted Publishing policy.
+  # Build, test and pack with the shared pipeline. Both publish flags are off,
+  # so the reusable workflow only restores, builds, tests, packs and uploads the
+  # packages artifact; it does not touch GitHub Packages or nuget.org.
+  # Publishing happens in the job below for two reasons:
+  #   * nuget.org matches the OIDC token against the workflow file named in the
+  #     Trusted Publishing policy, and that must be this repository's file;
+  #   * the publish-nuget composite action also creates the GitHub release.
   release:
     permissions:
       contents: read
-      packages: write
-    uses: bjornbouetsmith/shared-pipelines/.github/workflows/release-nuget.yml@v1.6.0
+    uses: bjornbouetsmith/shared-pipelines/.github/workflows/release-nuget.yml@v1.7.0
     with:
       solution: Source/ETCDConfiguration.slnx
       allowed-actors: bjornbouetsmith
+      publish-github-packages: false
       publish-nuget-org: false
       test-args: '--filter "Category!=Integration"'
 
@@ -25,7 +29,7 @@ jobs:
       contents: write
       id-token: write
     steps:
-      - uses: bjornbouetsmith/shared-pipelines/.github/actions/publish-nuget@v1.6.0
+      - uses: bjornbouetsmith/shared-pipelines/.github/actions/publish-nuget@v1.7.0
         with:
-          artifact-name: nuget-packages
+          artifact-name: ${{ needs.release.outputs.packages_artifact }}
           user: bjornbouetsmith
