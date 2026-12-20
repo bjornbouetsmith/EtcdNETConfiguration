@@ -17,9 +17,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Configuration\Configuration.csproj" />
+    <ProjectReference Include="..\TestShared\TestShared.csproj" />
   </ItemGroup>
 
   <ItemGroup>
+    <Using Include="ROOT.Etcd.Configuration.Testing" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

@@ -9,7 +9,7 @@ using System.Security.Cryptography.X509Certificates;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace ROOT.Etcd.ConfigurationTest;
+namespace ROOT.Etcd.Configuration.Testing;
 
 public abstract class IntegrationTestBase
 {

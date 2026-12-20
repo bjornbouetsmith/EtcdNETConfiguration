@@ -1,3 +1,3 @@
-using ROOT.Etcd.ConfigurationTest;
+using ROOT.Etcd.Configuration.Testing;
 
 [assembly: AssemblyFixture(typeof(TlsCertificateFixture))]

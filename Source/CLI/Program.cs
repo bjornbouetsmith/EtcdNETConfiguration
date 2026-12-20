@@ -42,5 +42,6 @@ public static class Program
         services.AddTransient<EnvironmentEditorWindow>();
         services.AddTransient<MainWindowViewModel>();
         services.AddTransient<MainView>();
+        services.AddSingleton<IEtcdRepository, EtcdRepository>();
     }
 }

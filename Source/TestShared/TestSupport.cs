@@ -5,11 +5,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 
-namespace ROOT.Etcd.ConfigurationTest;
+namespace ROOT.Etcd.Configuration.Testing;
 
-internal readonly record struct TestLogEntry(LogLevel Level, string Message);
+public readonly record struct TestLogEntry(LogLevel Level, string Message);
 
-internal sealed class TestLogger<T> : ILogger<T>
+public sealed class TestLogger<T> : ILogger<T>
 {
     private readonly ConcurrentQueue<TestLogEntry> _entries = new();
 
@@ -30,7 +30,7 @@ internal sealed class TestLogger<T> : ILogger<T>
     }
 }
 
-internal sealed class TestTimeProvider : TimeProvider
+public sealed class TestTimeProvider : TimeProvider
 {
     private readonly Lock _gate = new();
     private readonly List<TestTimer> _timers = [];
@@ -86,7 +86,7 @@ internal sealed class TestTimeProvider : TimeProvider
     }
 }
 
-internal sealed class TestTimer : ITimer
+public sealed class TestTimer : ITimer
 {
     private readonly Lock _gate = new();
     private readonly TimerCallback _callback;
@@ -189,7 +189,7 @@ internal sealed class TestTimer : ITimer
     }
 }
 
-internal static class TestWait
+public static class TestWait
 {
     public static async Task UntilAsync(Func<bool> condition, string message, TimeSpan? timeout = null)
     {

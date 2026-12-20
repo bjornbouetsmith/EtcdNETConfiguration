@@ -1,4 +1,4 @@
-namespace ROOT.Etcd.ConfigurationTest;
+namespace ROOT.Etcd.Configuration.Testing;
 
 /// <summary>
 /// Assembly-level fixture that prepares the TLS certificates once before any test runs.

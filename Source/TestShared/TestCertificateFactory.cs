@@ -3,12 +3,12 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 
-namespace ROOT.Etcd.ConfigurationTest;
+namespace ROOT.Etcd.Configuration.Testing;
 
 /// <summary>
 /// Creates a temporary directory that is removed when the test finishes.
 /// </summary>
-internal sealed class TestCertificateFiles : IDisposable
+public sealed class TestCertificateFiles : IDisposable
 {
     public TestCertificateFiles()
     {
@@ -42,11 +42,11 @@ internal sealed class TestCertificateFiles : IDisposable
 /// <summary>
 /// Creates self-signed and CA-signed certificates for hermetic TLS unit tests.
 /// </summary>
-internal static class TestCertificateFactory
+public static class TestCertificateFactory
 {
-    internal const string ClientAuthOid = "1.3.6.1.5.5.7.3.2";
+    public const string ClientAuthOid = "1.3.6.1.5.5.7.3.2";
 
-    internal static X509Certificate2 CreateSelfSignedClientCertificate(
+    public static X509Certificate2 CreateSelfSignedClientCertificate(
         DateTimeOffset? notBefore = null,
         DateTimeOffset? notAfter = null,
         bool includeClientAuthEku = true)
@@ -58,7 +58,7 @@ internal static class TestCertificateFactory
             notAfter ?? DateTimeOffset.UtcNow.AddDays(1));
     }
 
-    internal static X509Certificate2 CreateCertificateAuthority(
+    public static X509Certificate2 CreateCertificateAuthority(
         DateTimeOffset? notBefore = null,
         DateTimeOffset? notAfter = null)
     {
@@ -80,7 +80,7 @@ internal static class TestCertificateFactory
             notAfter ?? DateTimeOffset.UtcNow.AddDays(1));
     }
 
-    internal static X509Certificate2 CreateSignedClientCertificate(
+    public static X509Certificate2 CreateSignedClientCertificate(
         X509Certificate2 issuer,
         DateTimeOffset? notBefore = null,
         DateTimeOffset? notAfter = null,
@@ -103,10 +103,10 @@ internal static class TestCertificateFactory
         return publicCertificate.CopyWithPrivateKey(rsa);
     }
 
-    internal static X509Certificate2 WithoutPrivateKey(X509Certificate2 certificate) =>
+    public static X509Certificate2 WithoutPrivateKey(X509Certificate2 certificate) =>
         X509CertificateLoader.LoadCertificate(certificate.Export(X509ContentType.Cert));
 
-    internal static string WriteCertificatePem(
+    public static string WriteCertificatePem(
         TestCertificateFiles files,
         string fileName,
         X509Certificate2 certificate)
@@ -116,7 +116,7 @@ internal static class TestCertificateFactory
         return path;
     }
 
-    internal static string WritePrivateKeyPem(
+    public static string WritePrivateKeyPem(
         TestCertificateFiles files,
         string fileName,
         X509Certificate2 certificate)
@@ -128,7 +128,7 @@ internal static class TestCertificateFactory
         return path;
     }
 
-    internal static string WritePkcs12(
+    public static string WritePkcs12(
         TestCertificateFiles files,
         string fileName,
         X509Certificate2 certificate,
@@ -139,7 +139,7 @@ internal static class TestCertificateFactory
         return path;
     }
 
-    internal static string WritePkcs12Collection(
+    public static string WritePkcs12Collection(
         TestCertificateFiles files,
         string fileName,
         X509Certificate2Collection certificates,

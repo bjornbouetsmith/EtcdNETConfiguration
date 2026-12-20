@@ -1,7 +1,7 @@
 using System;
 using Microsoft.Extensions.Logging;
 
-namespace ROOT.Etcd.ConfigurationTest;
+namespace ROOT.Etcd.Configuration.Testing;
 
 public sealed class XUnitLoggerProvider : ILoggerProvider
 {

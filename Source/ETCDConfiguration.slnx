@@ -51,4 +51,5 @@
   <Project Path="ConfigurationTest/ConfigurationTest.csproj" />
   <Project Path="CLI/CLI.csproj" />
   <Project Path="CLI.Tests/CLI.Tests.csproj" />
+  <Project Path="TestShared/TestShared.csproj" />
 </Solution>

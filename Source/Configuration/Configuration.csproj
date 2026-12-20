@@ -19,6 +19,7 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="ROOT.Etcd.ConfigurationTest"/>
+    <InternalsVisibleTo Include="ROOT.Etcd.Configuration.Testing"/>
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="dotnet-etcd" />
