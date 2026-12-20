@@ -12,7 +12,7 @@ public sealed class EtcdRootTests
     {
         var root = new EtcdRoot("/myroot");
 
-        Assert.Equal("/myroot", root.Root);
+        Assert.Equal("/myroot", root.RelativeRoot);
         Assert.Equal("/etcdnetconfiguration/roots/myroot", root.AbsoluteRoot);
     }
 
@@ -21,7 +21,7 @@ public sealed class EtcdRootTests
     {
         var root = new EtcdRoot("/MyRoot");
 
-        Assert.Equal("/MyRoot", root.Root);
+        Assert.Equal("/MyRoot", root.RelativeRoot);
         Assert.Equal("/etcdnetconfiguration/roots/MyRoot", root.AbsoluteRoot);
     }
 
@@ -30,7 +30,7 @@ public sealed class EtcdRootTests
     {
         var root = new EtcdRoot("/team/app");
 
-        Assert.Equal("/team/app", root.Root);
+        Assert.Equal("/team/app", root.RelativeRoot);
         Assert.Equal("/etcdnetconfiguration/roots/team/app", root.AbsoluteRoot);
     }
 
@@ -51,7 +51,7 @@ public sealed class EtcdRootTests
     {
         var root = new EtcdRoot("/team/etcdnetconfiguration/roots");
 
-        Assert.Equal("/team/etcdnetconfiguration/roots", root.Root);
+        Assert.Equal("/team/etcdnetconfiguration/roots", root.RelativeRoot);
         Assert.Equal("/etcdnetconfiguration/roots/team/etcdnetconfiguration/roots", root.AbsoluteRoot);
     }
 
@@ -109,7 +109,7 @@ public sealed class EtcdRootTests
     {
         var root = new EtcdRoot("/etcdnetconfiguration/roots/myroot", "/myroot");
 
-        Assert.Equal("/myroot", root.Root);
+        Assert.Equal("/myroot", root.RelativeRoot);
         Assert.Equal("/etcdnetconfiguration/roots/myroot", root.AbsoluteRoot);
     }
 
@@ -118,7 +118,7 @@ public sealed class EtcdRootTests
     {
         var root = new EtcdRoot("/ETCDNETCONFIGURATION/ROOTS/MyRoot", "/myroot");
 
-        Assert.Equal("/myroot", root.Root);
+        Assert.Equal("/myroot", root.RelativeRoot);
         Assert.Equal("/ETCDNETCONFIGURATION/ROOTS/MyRoot", root.AbsoluteRoot);
     }
 
@@ -127,7 +127,7 @@ public sealed class EtcdRootTests
     {
         var root = new EtcdRoot("/etcdnetconfiguration/roots/team/app", "/team/app");
 
-        Assert.Equal("/team/app", root.Root);
+        Assert.Equal("/team/app", root.RelativeRoot);
         Assert.Equal("/etcdnetconfiguration/roots/team/app", root.AbsoluteRoot);
     }
 

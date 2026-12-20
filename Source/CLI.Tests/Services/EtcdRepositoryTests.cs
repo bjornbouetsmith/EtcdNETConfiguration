@@ -115,7 +115,7 @@ public sealed class EtcdRepositoryTests : IntegrationTestBase, IAsyncLifetime
         var roots = await repository.ReadRootsAsync(TestContext.Current.CancellationToken);
 
         var actual = Assert.Single(roots);
-        Assert.Equal("/myroot", actual.Root);
+        Assert.Equal("/myroot", actual.RelativeRoot);
         Assert.Equal("/etcdnetconfiguration/roots/myroot", actual.AbsoluteRoot);
     }
 
@@ -132,7 +132,7 @@ public sealed class EtcdRepositoryTests : IntegrationTestBase, IAsyncLifetime
 
         Assert.Equal(
             ["/alpha", "/team/beta"],
-            roots.Select(root => root.Root).OrderBy(root => root, StringComparer.Ordinal).ToArray());
+            roots.Select(root => root.RelativeRoot).OrderBy(root => root, StringComparer.Ordinal).ToArray());
         Assert.Contains(roots, root => root.AbsoluteRoot == "/etcdnetconfiguration/roots/alpha");
         Assert.Contains(roots, root => root.AbsoluteRoot == "/etcdnetconfiguration/roots/team/beta");
     }
@@ -147,7 +147,7 @@ public sealed class EtcdRepositoryTests : IntegrationTestBase, IAsyncLifetime
         var roots = await repository.ReadRootsAsync(TestContext.Current.CancellationToken);
 
         var actual = Assert.Single(roots);
-        Assert.Equal("/Team/App", actual.Root);
+        Assert.Equal("/Team/App", actual.RelativeRoot);
         Assert.Equal("/etcdnetconfiguration/roots/Team/App", actual.AbsoluteRoot);
     }
 
@@ -167,7 +167,7 @@ public sealed class EtcdRepositoryTests : IntegrationTestBase, IAsyncLifetime
             var roots = await repository.ReadRootsAsync(TestContext.Current.CancellationToken);
 
             var actual = Assert.Single(roots);
-            Assert.Equal("/app", actual.Root);
+            Assert.Equal("/app", actual.RelativeRoot);
         }
         finally
         {
@@ -191,7 +191,7 @@ public sealed class EtcdRepositoryTests : IntegrationTestBase, IAsyncLifetime
         var roots = await repository.ReadRootsAsync(TestContext.Current.CancellationToken);
 
         var actual = Assert.Single(roots);
-        Assert.Equal("/app", actual.Root);
+        Assert.Equal("/app", actual.RelativeRoot);
         Assert.Equal(root.AbsoluteRoot, actual.AbsoluteRoot);
     }
 
@@ -211,7 +211,7 @@ public sealed class EtcdRepositoryTests : IntegrationTestBase, IAsyncLifetime
         var roots = await repository.ReadRootsAsync(TestContext.Current.CancellationToken);
 
         var actual = Assert.Single(roots);
-        Assert.Equal("/team/app", actual.Root);
+        Assert.Equal("/team/app", actual.RelativeRoot);
         Assert.Equal("/etcdnetconfiguration/roots/team/app", actual.AbsoluteRoot);
     }
 
@@ -245,14 +245,14 @@ public sealed class EtcdRepositoryTests : IntegrationTestBase, IAsyncLifetime
     }
 
     [Fact, Trait("Category", "Integration")]
-    public async Task DeleteRootAsync_ThrowsWhenRootContainsKeys()
+    public async Task DeleteRootAsync_ThrowsWhenRootContainsConfiguration()
     {
         var root = new EtcdRoot("/app");
         var repository = CreateRepository();
         await repository.SaveRootAsync(root, TestContext.Current.CancellationToken);
 
         using var client = CreateClient();
-        var childKey = root.AbsoluteRoot + "/database/host";
+        var childKey = root.RelativeRoot + "/database/host";
         await client.PutAsync(childKey, "localhost", cancellationToken: TestContext.Current.CancellationToken);
 
         var exception = await Assert.ThrowsAsync<InvalidOperationException>(
@@ -351,7 +351,7 @@ public sealed class EtcdRepositoryTests : IntegrationTestBase, IAsyncLifetime
         var roots = await repository.ReadRootsAsync(TestContext.Current.CancellationToken);
 
         var actual = Assert.Single(roots);
-        Assert.Equal("/app", actual.Root);
+        Assert.Equal("/app", actual.RelativeRoot);
         var warning = Assert.Single(logger.Entries, entry => entry.Level == LogLevel.Warning);
         Assert.Contains(invalidKey, warning.Message);
         Assert.Contains(

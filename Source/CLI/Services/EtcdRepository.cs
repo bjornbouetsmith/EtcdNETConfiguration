@@ -62,7 +62,7 @@ public sealed class EtcdRepository : IEtcdRepository
     public async Task<IReadOnlyCollection<EtcdRoot>> ReadRootsAsync(CancellationToken cancellationToken)
     {
         using var client = _clientFactory.CreateClient(_options);
-        var response = await client.GetRangeAsync(EtcdRoot.SourcePrefix, cancellationToken: cancellationToken);
+        var response = await client.GetRangeAsync(EtcdRoot.SourcePrefix + "/", cancellationToken: cancellationToken);
         var roots = new List<EtcdRoot>();
         foreach (var keyValue in response.Kvs)
         {
@@ -93,7 +93,7 @@ public sealed class EtcdRepository : IEtcdRepository
     public async Task SaveRootAsync(EtcdRoot root, CancellationToken cancellationToken)
     {
         using var client = _clientFactory.CreateClient(_options);
-        await client.PutAsync(root.AbsoluteRoot, root.Root, cancellationToken: cancellationToken);
+        await client.PutAsync(root.AbsoluteRoot, root.RelativeRoot, cancellationToken: cancellationToken);
     }
 
     /// <summary>
@@ -109,11 +109,11 @@ public sealed class EtcdRepository : IEtcdRepository
         // The trailing slash limits the lookup to descendants of this root so a
         // sibling root such as "/application" is not treated as a child of "/app".
         var existingKeyValues = await client.GetRangeAsync(
-            root.AbsoluteRoot + "/",
+            root.RelativeRoot + "/",
             cancellationToken: cancellationToken);
         if (existingKeyValues.Kvs.Count > 0)
         {
-            throw new InvalidOperationException($"Cannot delete root '{root.Root}' because it contains keys. Delete the keys first.");
+            throw new InvalidOperationException($"Cannot delete root '{root.RelativeRoot}' because it contains configurations under it. Delete the configurations first.");
         }
 
         // Delete the exact root key. DeleteRangeAsync treats its argument as a prefix,

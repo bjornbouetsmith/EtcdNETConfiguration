@@ -19,7 +19,7 @@ public class EtcdRoot
             throw new ArgumentOutOfRangeException(parameterName, errorMessage);
         }
 
-        Root = relativeRoot;
+        RelativeRoot = relativeRoot;
     }
 
     /// <summary>
@@ -36,12 +36,16 @@ public class EtcdRoot
         }
 
         AbsoluteRoot = absoluteRoot;
-        Root = relativeRoot;
+        RelativeRoot = relativeRoot;
     }
 
-    public string? AbsoluteRoot => field ?? SourcePrefix + Root;
+    public string? AbsoluteRoot => field ?? SourcePrefix + RelativeRoot;
 
-    public string Root { get; }
+    /// <summary>
+    /// Gets the relative root path of the configuration root. This is the part of the absolute root that is nested under <see cref="SourcePrefix"/>. It must start with '/' and must not be exactly '/'.
+    /// Relative root is used when reading configuration from etcd.
+    /// </summary>
+    public string RelativeRoot { get; }
 
     /// <summary>
     /// Validates a relative root using the same rules as the relative-root constructor.
