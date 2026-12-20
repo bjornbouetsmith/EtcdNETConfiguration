@@ -43,7 +43,7 @@ public static class EtcdConfigurationProviderExtensions
         hostBuilder.ConfigureServices((_, services) =>
         {
             EnsureNoConflictingEtcdClientRegistration(services, etcdOptions);
-            AddEtcdOptions(services, etcdOptions);
+            services.AddEtcdOptions(etcdOptions);
             services.AddSingleton(timeProvider ?? TimeProvider.System);
             services.AddSingleton<IEtcdConfiguration>(etcdConfiguration);
             services.AddSingleton<IEtcdConfigurationUpdater>(etcdConfiguration);
@@ -113,7 +113,7 @@ public static class EtcdConfigurationProviderExtensions
         var clientFactory = etcdClientFactory ?? new EtcdClientFactory();
 
         EnsureNoConflictingEtcdClientRegistration(hostBuilder.Services, etcdOptions);
-        AddEtcdOptions(hostBuilder.Services, etcdOptions);
+        hostBuilder.Services.AddEtcdOptions(etcdOptions);
         hostBuilder.Services.AddSingleton(timeProvider ?? TimeProvider.System);
         hostBuilder.Services.AddSingleton<IEtcdConfiguration>(etcdConfiguration);
         hostBuilder.Services.AddSingleton<IEtcdConfigurationUpdater>(etcdConfiguration);
@@ -184,8 +184,14 @@ public static class EtcdConfigurationProviderExtensions
     /// </summary>
     /// <param name="services">The service collection to configure.</param>
     /// <param name="etcdOptions">The options configured by the caller.</param>
-    private static void AddEtcdOptions(IServiceCollection services, EtcdOptions etcdOptions)
+    /// <returns>The same service collection so additional calls can be chained.</returns>
+    public static IServiceCollection AddEtcdOptions(
+        this IServiceCollection services,
+        EtcdOptions etcdOptions)
     {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(etcdOptions);
+
         services.AddOptions<EtcdOptions>()
             .Configure(options => CopyOptions(etcdOptions, options))
             .ValidateDataAnnotations()
@@ -195,6 +201,8 @@ public static class EtcdConfigurationProviderExtensions
 
         services.AddSingleton(serviceProvider =>
             serviceProvider.GetRequiredService<IOptions<EtcdOptions>>().Value);
+
+        return services;
     }
 
     /// <summary>

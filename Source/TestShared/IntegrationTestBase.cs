@@ -1,7 +1,6 @@
 ﻿using dotnet_etcd;
 using dotnet_etcd.interfaces;
 using Grpc.Core;
-using ROOT.Etcd.Configuration;
 using System;
 using System.Diagnostics;
 using System.Net.Http;

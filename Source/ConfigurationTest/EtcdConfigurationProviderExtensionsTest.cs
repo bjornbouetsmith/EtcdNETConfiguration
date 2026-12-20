@@ -519,6 +519,41 @@ public class EtcdConfigurationProviderExtensionsTest
         Assert.Contains("RefreshInterval", exception.Message);
     }
 
+    [Fact]
+    public void AddEtcdOptions_RegistersConfiguredOptionsAndReturnsTheSameServices()
+    {
+        var services = new ServiceCollection();
+        var etcdOptions = new EtcdOptions
+        {
+            EndPoints = "http://localhost:2379",
+            RefreshInterval = TimeSpan.Zero
+        };
+
+        var result = services.AddEtcdOptions(etcdOptions);
+
+        Assert.Same(services, result);
+        using var provider = services.BuildServiceProvider();
+        var resolvedOptions = provider.GetRequiredService<EtcdOptions>();
+        Assert.Equal("http://localhost:2379", resolvedOptions.EndPoints);
+        Assert.Equal(TimeSpan.Zero, resolvedOptions.RefreshInterval);
+        Assert.Contains(
+            provider.GetServices<IValidateOptions<EtcdOptions>>(),
+            validator => validator is EtcdTlsOptionsValidator);
+    }
+
+    [Fact]
+    public void AddEtcdOptions_RegistersDataAnnotationValidation()
+    {
+        var services = new ServiceCollection();
+        services.AddEtcdOptions(new EtcdOptions { RefreshInterval = TimeSpan.FromSeconds(-1) });
+
+        using var provider = services.BuildServiceProvider();
+
+        var exception = Assert.Throws<OptionsValidationException>(
+            () => provider.GetRequiredService<EtcdOptions>());
+        Assert.Contains("RefreshInterval", exception.Message);
+    }
+
     private static ServiceProvider BuildServiceProvider(CapturingHostBuilder builder)
     {
         var services = new ServiceCollection();

@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Linq;
 using ROOT.Etcd.Configuration.CLI.Models;
 using ROOT.Etcd.Configuration.CLI.Services;
 

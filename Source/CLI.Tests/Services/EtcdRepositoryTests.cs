@@ -5,7 +5,6 @@ using System.Threading.Tasks;
 using Grpc.Core;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using ROOT.Etcd.Configuration;
 using ROOT.Etcd.Configuration.CLI.Models;
 using ROOT.Etcd.Configuration.CLI.Services;
 
@@ -360,7 +359,7 @@ public sealed class EtcdRepositoryTests : IntegrationTestBase, IAsyncLifetime
             warning.Message);
     }
 
-    private EtcdRepository CreateRepository(ILogger<EtcdRepository>? logger = null)
+    private static EtcdRepository CreateRepository(ILogger<EtcdRepository>? logger = null)
     {
         return new EtcdRepository(
             new EtcdClientFactory(),
