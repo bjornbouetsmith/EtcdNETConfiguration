@@ -201,4 +201,86 @@ public sealed class EtcdRootTests
 
         Assert.Equal("absoluteRoot", exception.ParamName);
     }
+
+    [Theory]
+    [InlineData("/otherprefix/myroot", "/myroot", "Absolute root must start with '/etcdnetconfiguration/roots'.")]
+    [InlineData("/etcdnetconfiguration/roots-other/app", "/app", "Absolute root must be '/etcdnetconfiguration/roots' followed by the relative root '/app'.")]
+    [InlineData("/etcdnetconfiguration/roots/team/app", "/app", "Absolute root must be '/etcdnetconfiguration/roots' followed by the relative root '/app'.")]
+    public void AbsoluteConstructorRejectsAbsoluteRootNotMatchingSourcePrefixAndRelativeRoot(
+        string absoluteRoot,
+        string relativeRoot,
+        string expectedMessage)
+    {
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+        {
+            _ = new EtcdRoot(absoluteRoot, relativeRoot);
+        });
+
+        Assert.Equal("absoluteRoot", exception.ParamName);
+        Assert.Contains(expectedMessage, exception.Message);
+    }
+
+    [Theory]
+    [InlineData("/myroot")]
+    [InlineData("/MyRoot")]
+    [InlineData("/team/app")]
+    [InlineData("/team/etcdnetconfiguration/roots")]
+    public void TryValidateRelativeRoot_AcceptsValidRoot(string relativeRoot)
+    {
+        var isValid = EtcdRoot.TryValidate(relativeRoot, out var errorMessage);
+
+        Assert.True(isValid);
+        Assert.Null(errorMessage);
+    }
+
+    [Theory]
+    [InlineData(null, "Relative root cannot be null or whitespace.")]
+    [InlineData("", "Relative root cannot be null or whitespace.")]
+    [InlineData(" ", "Relative root cannot be null or whitespace.")]
+    [InlineData("/", "Relative root cannot be '/'.")]
+    [InlineData("/etcdnetconfiguration/roots/myroot", "Relative root cannot start with '/etcdnetconfiguration/roots'.")]
+    [InlineData("/ETCDNETCONFIGURATION/ROOTS/myroot", "Relative root cannot start with '/etcdnetconfiguration/roots'.")]
+    [InlineData("myroot", "Relative root must start with '/'.")]
+    [InlineData(" /myroot", "Relative root must start with '/'.")]
+    public void TryValidateRelativeRoot_RejectsInvalidRoot(string? relativeRoot, string expectedMessage)
+    {
+        var isValid = EtcdRoot.TryValidate(relativeRoot, out var errorMessage);
+
+        Assert.False(isValid);
+        Assert.Equal(expectedMessage, errorMessage);
+    }
+
+    [Theory]
+    [InlineData("/etcdnetconfiguration/roots/myroot", "/myroot")]
+    [InlineData("/etcdnetconfiguration/roots/MyRoot", "/MyRoot")]
+    [InlineData("/ETCDNETCONFIGURATION/ROOTS/MyRoot", "/myroot")]
+    [InlineData("/etcdnetconfiguration/roots/team/app", "/team/app")]
+    public void TryValidateRoot_AcceptsValidRoot(string absoluteRoot, string relativeRoot)
+    {
+        var isValid = EtcdRoot.TryValidate(absoluteRoot, relativeRoot, out var errorMessage);
+
+        Assert.True(isValid);
+        Assert.Null(errorMessage);
+    }
+
+    [Theory]
+    [InlineData("/otherprefix/myroot", "/myroot", "Absolute root must start with '/etcdnetconfiguration/roots'.")]
+    [InlineData("", "/myroot", "Absolute root must start with '/etcdnetconfiguration/roots'.")]
+    [InlineData("/etcdnetconfiguration/roots/myroot", null, "Relative root cannot be null or whitespace.")]
+    [InlineData("/etcdnetconfiguration/roots/myroot", "myroot", "Relative root must start with '/'.")]
+    [InlineData("/etcdnetconfiguration/roots/myroot", "", "Relative root must start with '/'.")]
+    [InlineData("/etcdnetconfiguration/roots/myroot", "/", "Relative root cannot be '/'.")]
+    [InlineData("/etcdnetconfiguration/roots/myroot", "/other", "Absolute root must end with the relative root '/other'.")]
+    [InlineData("/etcdnetconfiguration/roots-other/app", "/app", "Absolute root must be '/etcdnetconfiguration/roots' followed by the relative root '/app'.")]
+    [InlineData("/etcdnetconfiguration/roots/team/app", "/app", "Absolute root must be '/etcdnetconfiguration/roots' followed by the relative root '/app'.")]
+    public void TryValidateRoot_RejectsInvalidRoot(
+        string? absoluteRoot,
+        string? relativeRoot,
+        string expectedMessage)
+    {
+        var isValid = EtcdRoot.TryValidate(absoluteRoot, relativeRoot, out var errorMessage);
+
+        Assert.False(isValid);
+        Assert.Equal(expectedMessage, errorMessage);
+    }
 }

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using Microsoft.Extensions.Logging;
 using ROOT.Etcd.Configuration.CLI.Models;
 using System.Threading;
 using System.Threading.Tasks;
@@ -40,11 +41,16 @@ public sealed class EtcdRepository : IEtcdRepository
 {
     private readonly IEtcdClientFactory _clientFactory;
     private readonly EtcdOptions _options;
+    private readonly ILogger<EtcdRepository> _logger;
 
-    public EtcdRepository(IEtcdClientFactory clientFactory, EtcdOptions options)
+    public EtcdRepository(
+        IEtcdClientFactory clientFactory,
+        EtcdOptions options,
+        ILogger<EtcdRepository> logger)
     {
         _clientFactory = clientFactory;
         _options = options;
+        _logger = logger;
     }
 
     /// <summary>
@@ -63,21 +69,12 @@ public sealed class EtcdRepository : IEtcdRepository
             var absoluteRoot = keyValue.Key.ToStringUtf8();
             var relativeRoot = keyValue.Value.ToStringUtf8();
 
-            // Roots store their relative path as the value. Keys nested below a root
-            // (normal configuration key/values) are not roots and must be ignored.
-            if (string.IsNullOrWhiteSpace(relativeRoot) ||
-                relativeRoot == "/" ||
-                !relativeRoot.StartsWith('/') ||
-                relativeRoot.StartsWith(EtcdRoot.SourcePrefix, StringComparison.OrdinalIgnoreCase))
+            if (!EtcdRoot.TryValidate(absoluteRoot, relativeRoot, out var errorMessage))
             {
-                continue;
-            }
-
-            if (!string.Equals(
+                _logger.LogWarning(
+                    "Skipping etcd root entry '{AbsoluteRoot}': {ErrorMessage}",
                     absoluteRoot,
-                    EtcdRoot.SourcePrefix + relativeRoot,
-                    StringComparison.OrdinalIgnoreCase))
-            {
+                    errorMessage);
                 continue;
             }
 

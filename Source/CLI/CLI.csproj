@@ -16,6 +16,8 @@
     <PackageReference Include="Consolonia" />
     <PackageReference Include="Consolonia.ManagedWindows" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
   </ItemGroup>
 
   <ItemGroup>

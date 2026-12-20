@@ -3,6 +3,8 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Grpc.Core;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using ROOT.Etcd.Configuration;
 using ROOT.Etcd.Configuration.CLI.Models;
 using ROOT.Etcd.Configuration.CLI.Services;
@@ -335,14 +337,38 @@ public sealed class EtcdRepositoryTests : IntegrationTestBase, IAsyncLifetime
         Assert.Single(response.Kvs);
     }
 
-    private EtcdRepository CreateRepository()
+    [Fact, Trait("Category", "Integration")]
+    public async Task ReadRootsAsync_WhenSkippingInvalidRoot_LogsWarningWithErrorMessage()
+    {
+        var logger = new TestLogger<EtcdRepository>();
+        var repository = CreateRepository(logger);
+        var validRoot = new EtcdRoot("/app");
+        await repository.SaveRootAsync(validRoot, TestContext.Current.CancellationToken);
+
+        using var client = CreateClient();
+        const string invalidKey = RootsPrefix + "/team/app";
+        await client.PutAsync(invalidKey, "/app", cancellationToken: TestContext.Current.CancellationToken);
+
+        var roots = await repository.ReadRootsAsync(TestContext.Current.CancellationToken);
+
+        var actual = Assert.Single(roots);
+        Assert.Equal("/app", actual.Root);
+        var warning = Assert.Single(logger.Entries, entry => entry.Level == LogLevel.Warning);
+        Assert.Contains(invalidKey, warning.Message);
+        Assert.Contains(
+            $"Absolute root must be '{RootsPrefix}' followed by the relative root '/app'.",
+            warning.Message);
+    }
+
+    private EtcdRepository CreateRepository(ILogger<EtcdRepository>? logger = null)
     {
         return new EtcdRepository(
             new EtcdClientFactory(),
             new EtcdOptions
             {
                 EndPoints = EtcdServer
-            });
+            },
+            logger ?? NullLogger<EtcdRepository>.Instance);
     }
 
     private static async Task CleanRootsAsync()

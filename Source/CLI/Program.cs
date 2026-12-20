@@ -2,6 +2,7 @@ using System;
 using Avalonia;
 using Consolonia;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using ROOT.Etcd.Configuration.CLI.Services;
 using ROOT.Etcd.Configuration.CLI.ViewModels;
 using ROOT.Etcd.Configuration.CLI.Views;
@@ -35,6 +36,7 @@ public static class Program
     {
         ArgumentNullException.ThrowIfNull(services);
 
+        services.AddLogging();
         services.AddSingleton<IEnvironmentRepository, EnvironmentRepository>();
         services.AddSingleton<ApplicationCoordinator>();
         services.AddSingleton<ConnectViewModel>();
